@@ -35,8 +35,20 @@ jobs:
       - run: npm ci --prefix frontend
       - name: Prepare test database
         run: mysql -h 127.0.0.1 -uroot -proot booking_system_test < backend/sql/20261127_add_password_reset_columns.sql
-      - name: Backend tests and coverage
-        run: npm test --prefix backend -- --coverage
+      - name: Backend unit and integration tests with coverage
+        run: npm test --prefix backend -- --coverage --testPathIgnorePatterns=test/e2e
+        env:
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_USER: root
+          DB_PASSWORD: root
+          DB_NAME: booking_system_test
+          TEST_DB_NAME: booking_system_test
+          JWT_SECRET: ci-test-secret
+          JWT_EXPIRES_IN: 1h
+          JWT_COOKIES_EXPIRES_IN: 1
+      - name: Backend API E2E tests
+        run: npm run test:e2e --prefix backend
         env:
           DB_HOST: 127.0.0.1
           DB_PORT: 3306
