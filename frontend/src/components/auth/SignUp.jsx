@@ -11,9 +11,9 @@ import { Link, useNavigate } from "react-router-dom";
 import "./SignUpPage.css";
 import { useState } from "react";
 import PitchBookLogo from "../common/PitchBookLogo";
-import axios from "axios";
+import api from "../../services/api";
 
-export default function signup() {
+export default function SignUp() {
   const navigate = useNavigate();
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -41,7 +41,7 @@ export default function signup() {
     }
 
     try {
-      const response = await axios.post("/api/user/signup", {
+      await api.post("/user/signup", {
         name: fullName,
         email: email,
         password: password,

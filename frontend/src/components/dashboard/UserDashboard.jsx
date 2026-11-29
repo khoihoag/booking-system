@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useApp } from '../../context/AppContext';
+import { useNavigate } from 'react-router-dom';
 import { formatVND } from '../utils/Format';
 import api from '../../services/api';
 import { 
@@ -15,7 +16,8 @@ import './UserDashboard.css';
 - Hoàn toàn tách biệt, không chứa bất kỳ tính năng hay liên kết cài đặt tài khoản nào.
  */
 export default () => {
-  const { currentUser, setCurrentPage, addToast } = useApp();
+  const { currentUser, addToast } = useApp();
+  const navigate = useNavigate();
 
   const [activeTab, setActiveTab] = useState('upcoming');
   const [bookings, setBookings] = useState([]);
@@ -28,15 +30,15 @@ export default () => {
     const loadBookings = () => api.get('/booking/my-bookings')
       .then(({ data }) => setBookings(data.data.map((booking) => {
         const slots = Array.isArray(booking.timeSlotId) ? booking.timeSlotId : [booking.timeSlotId];
-        const pitch = slots[0]?.pitchId || {};
+        const pitch = slots[0]?.pitch || {};
         return {
           ...booking,
-          id: booking._id,
+          id: booking.id,
           pitchName: pitch.name || 'Sân bóng',
           pitchType: pitch.pitchType || '7-a-side',
           location: pitch.address || 'Chưa cập nhật',
           date: booking.date || 'Chưa cập nhật',
-          timeSlots: slots.map((slot) => slot.time).filter(Boolean),
+          timeSlots: slots.map((slot) => slot.startTime && `${slot.startTime} - ${slot.endTime}`).filter(Boolean),
           durationHours: slots.length * 1.5,
           totalPrice: slots.reduce((total, slot) => total + (slot.price || 0), 0),
           paymentMethod: 'Thanh toán trực tuyến',
@@ -74,11 +76,12 @@ export default () => {
     setBookings(prev => 
       prev.map(b => b.id === bookingToCancel.id ? { ...b, status: 'cancelled' } : b)
     );
-    api.delete(`/booking/${bookingToCancel.id}`).catch(() => {
+    api.delete(`/booking/${bookingToCancel.id}`).then(() => {
+      addToast('info', 'Đã hủy lịch thi đấu', `Trận đấu #${bookingToCancel.id} tại ${bookingToCancel.pitchName} đã được hủy.`);
+    }).catch(() => {
       setBookings(prev => prev.map(b => b.id === bookingToCancel.id ? bookingToCancel : b));
       addToast('error', 'Không thể hủy lịch', 'Vui lòng thử lại sau.');
     });
-    addToast('info', 'Đã hủy lịch thi đấu', `Trận đấu #${bookingToCancel.id} tại ${bookingToCancel.pitchName} đã được hủy.`);
     setBookingToCancel(null);
   };
 
@@ -177,7 +180,7 @@ export default () => {
         {/* Bottom CTA to find and book pitch
         <div className="user-sidebar-bottom">
           <button
-            onClick={() => setCurrentPage('discovery')}
+            onClick={() => navigate('/discovery')}
             className="user-sidebar-book-btn"
           >
             <Plus style={{ width: 14, height: 14, color: 'var(--color-neon-primary)' }} />
@@ -200,7 +203,7 @@ export default () => {
           </div>
 
           <button
-            onClick={() => setCurrentPage('discovery')}
+            onClick={() => navigate('/discovery')}
             className="user-welcome-find-btn"
           >
             <Plus style={{ width: 14, height: 14 }} />
@@ -275,7 +278,7 @@ export default () => {
                   Bạn chưa có lịch đặt sân bóng nào sắp tới. Hãy tìm sân bóng phù hợp và đặt chỗ cho đội bóng ngay!
                 </p>
                 <button
-                  onClick={() => setCurrentPage('discovery')}
+                  onClick={() => navigate('/discovery')}
                   className="user-empty-btn"
                 >
                   Tìm sân & Đặt lịch ngay

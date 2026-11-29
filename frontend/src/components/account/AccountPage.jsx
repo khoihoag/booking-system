@@ -225,7 +225,7 @@ const AccountPage = () => {
             <div className="account-breadcrumb-row">
               <button
                 type="button"
-                onClick={() => setCurrentPage("landing")}
+                onClick={() => navigate("/")}
                 className="account-breadcrumb-link"
               >
                 Trang chủ
@@ -233,7 +233,7 @@ const AccountPage = () => {
               <span>/</span>
               <button
                 type="button"
-                onClick={() => setCurrentPage("user-dashboard")}
+                onClick={() => navigate("/dashboard")}
                 className="account-breadcrumb-link"
               >
                 Bảng điều khiển
@@ -259,7 +259,7 @@ const AccountPage = () => {
                   <span className="account-role-tag">
                     {currentUser?.role === "user"
                       ? "Tài khoản Cầu thủ"
-                      : currentUser?.role === "owner"
+                      : (currentUser?.role === "owner" || currentUser?.role === "pitch_owner")
                         ? "Chủ sân bóng"
                         : "Quản trị viên"}
                   </span>
@@ -276,7 +276,7 @@ const AccountPage = () => {
           <div className="account-header-actions">
             <button
               type="button"
-              onClick={() => setCurrentPage("user-dashboard")}
+              onClick={() => navigate("/dashboard")}
               className="account-dashboard-jump-btn"
             >
               <Calendar

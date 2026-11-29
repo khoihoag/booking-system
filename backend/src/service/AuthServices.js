@@ -36,11 +36,12 @@ const createResetPasswordToken = (user) => {
 
 // ====== SIGN UP ======
 exports.signup = async (userData) => {
-  if (!userData?.password || !userData?.passwordConfirm) {
+  const passwordConfirm = userData?.passwordConfirm ?? userData?.password_confirm;
+  if (!userData?.password || !passwordConfirm) {
     throw new AppError("Vui lòng nhập mật khẩu.", 400);
   }
 
-  if (userData.passwordConfirm !== userData.password) {
+  if (passwordConfirm !== userData.password) {
     throw new AppError("Mật khẩu không khớp", 400);
   }
 
@@ -50,6 +51,7 @@ exports.signup = async (userData) => {
 
   userData.password = await bcrypt.hash(userData.password, 12);
   userData.passwordConfirm = undefined;
+  userData.password_confirm = undefined;
 
   const newUser = await userRepository.create({
     name: userData.name,

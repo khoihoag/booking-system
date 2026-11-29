@@ -23,6 +23,14 @@ describe('BookingLifecycleService', () => {
     await expect(service.cancelBooking('missing', { id: 'user-1' })).rejects.toMatchObject({ statusCode: 404 });
   });
 
+  test('allows the booking owner to cancel a confirmed booking', async () => {
+    repository.findById.mockResolvedValue(factories.makeBooking({ userId: 'user-1', status: 'confirmed' }));
+    repository.update.mockResolvedValue('cancelled');
+
+    await expect(service.cancelBooking('booking-1', { id: 'user-1', role: 'user' })).resolves.toBe('cancelled');
+    expect(repository.update).toHaveBeenCalledWith('booking-1', { status: 'cancelled' });
+  });
+
   test('expires pending bookings and blocks confirmation after expiry', async () => {
     const booking = factories.makeBooking({ userId: 'u', status: 'pending', expiresAt: new Date(Date.now() - 1_000) });
     repository.findById.mockResolvedValue(booking);

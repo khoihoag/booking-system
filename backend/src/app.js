@@ -27,7 +27,7 @@ app.use(morgan('dev'))
 
 const limiter = rateLimit({
     // Mỗi IP chỉ được phép gửi tối đa max request trong khoảng thời gian windowMs
-    max: 50,
+    max: process.env.NODE_ENV === 'test' || /_test$/.test(process.env.DB_NAME || '') ? 500 : 50,
     windowMs: 60*60*1000,
     message: "Too many request form this IP, please try again in an hour!"
 })

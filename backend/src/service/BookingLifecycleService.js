@@ -3,7 +3,7 @@ const AppError = require('../utils/AppError')
 
 const transitions = {
     pending: ['confirmed', 'cancelled'],
-    confirmed: ['refunded', 'completed'],
+    confirmed: ['cancelled', 'refunded', 'completed'],
     cancelled: [], refunded: [], completed: []
 }
 

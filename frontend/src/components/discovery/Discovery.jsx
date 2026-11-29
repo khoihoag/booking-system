@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import "./Discovery.css";
 import { initialPitches } from "../../data/Pitches";
-import axios from "axios";
+import api from "../../services/api";
 
 const allFacilities = [
   "LED Floodlights",
@@ -37,11 +37,16 @@ export default function () {
   const [errorMsg, setErrorMsg] = useState("");
 
   useEffect(() => {
-    axios
-      .get("/api/pitch")
+    api
+      .get("/pitch")
       .then((res) => {
         const pitchesRes = res.data;
-        setPitches(pitchesRes.data);
+        setPitches(pitchesRes.data.map((pitch) => ({
+          ...pitch,
+          facilities: Array.isArray(pitch.facilities)
+            ? pitch.facilities
+            : JSON.parse(pitch.facilities || '[]'),
+        })));
       })
       .catch((err) =>
         setErrorMsg(err.response?.data?.message || "Không thể tải danh sách sân.")
@@ -240,7 +245,7 @@ export default function () {
             <div className="discovery-cards-grid">
               {pitches.map((pitch) => (
                 <div
-                  key={pitch._id}
+                  key={pitch.id}
                   className="discovery-pitch-card"
                 >
                   {/* Pitch Photo */}
@@ -257,7 +262,7 @@ export default function () {
                     <div className="discovery-card-rating-badge">
                       <Star className="discovery-rating-star" />
                       <span style={{ fontFamily: "var(--font-mono)" }}>
-                        {pitch.rating.toFixed(1)}
+                        {(Number(pitch.rating) || 0).toFixed(1)}
                       </span>
                     </div>
                   </div>
@@ -276,14 +281,14 @@ export default function () {
                             whiteSpace: "nowrap",
                           }}
                         >
-                          {pitch.location}
+                          {pitch.location || pitch.address}
                         </span>
                       </div>
 
                       <p className="discovery-card-desc">{pitch.description}</p>
 
                       <div className="discovery-facilities-pills">
-                        {pitch.facilities.slice(0, 3).map((f, i) => (
+                        {(pitch.facilities || []).slice(0, 3).map((f, i) => (
                           <span
                             key={i}
                             className="discovery-facility-tag"
@@ -299,11 +304,11 @@ export default function () {
                       <div>
                         <div className="discovery-rate-label">Hourly Rate</div>
                         <div className="discovery-rate-value">
-                          {getPriceRangeString(pitch.time_slots)}
+                          {getPriceRangeString(pitch.timeSlots)}
                           <span className="discovery-rate-unit"> /hr</span>
                         </div>
                       </div>
-                      <Link to={`/pitch-detail/${pitch._id}`}>
+                      <Link to={`/pitch-detail/${pitch.id}`}>
                         <button
                           className="discovery-select-slot-btn"
                         >

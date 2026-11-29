@@ -7,7 +7,12 @@
     "start": "bash scripts/run.sh start",
     "build": "npm run build --prefix frontend",
     "test": "npm test --prefix backend",
+    "test:frontend": "npm test --prefix frontend",
     "test:e2e": "npm run test:e2e --prefix backend",
+    "test:e2e:browser": "playwright test",
     "lint": "npm run lint --prefix frontend"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1"
   }
 }

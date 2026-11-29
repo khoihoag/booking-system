@@ -15,7 +15,12 @@ export const AppProvider = ({ children }) => {
   const [currentUser, setCurrentUser] = useState(() => {
     const user = localStorage.getItem("user");
 
-    return user ? JSON.parse(user) : null;
+    try {
+      return user ? JSON.parse(user) : null;
+    } catch {
+      localStorage.removeItem("user");
+      return null;
+    }
   });
   const [toasts, setToasts] = useState([]);
 

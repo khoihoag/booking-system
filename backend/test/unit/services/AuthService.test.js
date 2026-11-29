@@ -30,6 +30,16 @@ describe('AuthServices', () => {
       expect(result).toEqual({ user, token: 'token' });
     });
 
+    test('accepts the frontend password_confirm payload', async () => {
+      userRepository.create.mockResolvedValue({ id: 'user-1' });
+      jest.spyOn(bcrypt, 'hash').mockResolvedValue('hashed');
+      jest.spyOn(jwt, 'sign').mockReturnValue('token');
+
+      await authService.signup({ name: 'A', email: 'a@test.com', password: 'Password123!', password_confirm: 'Password123!' });
+
+      expect(userRepository.create).toHaveBeenCalledWith(expect.objectContaining({ password: 'hashed', passwordConfirm: undefined, password_confirm: undefined }));
+    });
+
     test.each([
       [{ password: 'Password123!', passwordConfirm: 'different' }, 'Mật khẩu không khớp'],
       [{ password: 'short', passwordConfirm: 'short' }, 'Mật khẩu có ít nhất 8 ký tự'],

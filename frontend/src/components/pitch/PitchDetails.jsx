@@ -29,7 +29,6 @@ import {
   AlertTriangle,
   RotateCcw,
 } from "lucide-react";
-import axios from "axios";
 import { MockVietQRCard } from "./MockVietQRCard";
 import PitchDetailsSkeleton from "./PitchDetailsSkeleton";
 import LoginRequiredModal from "../auth/LoginRequiredModal";
@@ -85,6 +84,7 @@ export default function PitchDetails() {
   const [showAuthModal, setShowAuthModal] = useState(false);
 
   const [failReason, setFailReason] = useState("slot_taken");
+  const slotTime = (slot) => `${slot.startTime} - ${slot.endTime}`;
 
   useEffect(() => {
     setIsLoading(true);
@@ -95,7 +95,13 @@ export default function PitchDetails() {
       .get(`/pitch/${id}`)
       .then((res) => {
         const pitchRes = res.data;
-        setPitch(pitchRes.data);
+        setPitch({
+          ...pitchRes.data,
+          facilities: Array.isArray(pitchRes.data?.facilities)
+            ? pitchRes.data.facilities
+            : JSON.parse(pitchRes.data?.facilities || "[]"),
+          operatingHours: pitchRes.data?.operatingHours || { open: "06:00", close: "23:00" },
+        });
         setActiveImage(pitchRes.data?.imageUrl);
         // setTimeSlots(
         //   Array.isArray(pitchRes.data?.time_slots)
@@ -150,8 +156,8 @@ export default function PitchDetails() {
 
     // Lấy lại những ca đã chọn từ danh sách API
     const restoredSlotIds = timeSlots
-      .filter((slot) => pendingSlotIds.includes(slot._id) && !slot.isBooked)
-      .map((slot) => slot._id);
+      .filter((slot) => pendingSlotIds.includes(slot.id) && !slot.isBooked)
+      .map((slot) => slot.id);
 
     setSelectedSlotIds(restoredSlotIds);
 
@@ -168,11 +174,11 @@ export default function PitchDetails() {
 
   // Tính tổng tiền của các timeSlot đã chọn
   const totalPrice = timeSlots
-    .filter((slot) => selectedSlotIds.includes(slot._id))
+    .filter((slot) => selectedSlotIds.includes(slot.id))
     .reduce((sum, slot) => sum + slot.price, 0);
 
   const selectedSlots = timeSlots.filter((slot) =>
-    selectedSlotIds.includes(slot._id),
+    selectedSlotIds.includes(slot.id),
   );
 
   // Chia ca timeSlots
@@ -204,7 +210,7 @@ export default function PitchDetails() {
 
     // Lọc ra các slot đang được chọn
     const selectedSlots = timeSlots.filter((slot) =>
-      selectedSlotIds.includes(slot._id),
+      selectedSlotIds.includes(slot.id),
     );
     if (selectedSlots.length === 0) return "Chưa chọn ca nào";
 
@@ -217,7 +223,7 @@ export default function PitchDetails() {
     // Tách startTime, endTime và sắp xếp từ sớm -> muộn
     const parsedSlots = selectedSlots
       .map((slot) => {
-        const [start, end] = slot.time.split("-").map((s) => s.trim());
+        const [start, end] = slotTime(slot).split("-").map((s) => s.trim());
         return {
           startStr: start,
           endStr: end,
@@ -288,7 +294,7 @@ export default function PitchDetails() {
       });
       setBookingExpiresAt(response.data.data.expiresAt);
 
-      await api.post(`/booking/${response.data.data._id}/confirm-payment`);
+      await api.post(`/booking/${response.data.data.id}/confirm-payment`);
 
       console.log(1);
       setModalStep("success");
@@ -321,7 +327,7 @@ export default function PitchDetails() {
   };
 
   const goAuth = (page) => {
-    const pitchId = pitch?._id || pitch?.id || id;
+    const pitchId = pitch?.id || id;
     if (!pitchId) return;
 
     const bookingData = {
@@ -383,7 +389,7 @@ export default function PitchDetails() {
           </button>
 
           <div className="pitch-top-meta">
-            <span>Venue ID: #{pitch.id || pitch._id}</span>
+            <span>Venue ID: #{pitch.id}</span>
             <span>·</span>
             <span className="pitch-top-badge">{pitch.pitchType}</span>
             <span>·</span>
@@ -553,7 +559,7 @@ export default function PitchDetails() {
                   <div className="pitch-spec-label">Managed By</div>
                   <div className="pitch-spec-value">
                     {typeof pitch.ownerId === "object"
-                      ? pitch.ownerId?.name || pitch.ownerId?._id
+                      ? pitch.ownerId?.name || pitch.ownerId?.id
                       : pitch.ownerId}
                   </div>
                 </div>
@@ -634,21 +640,21 @@ export default function PitchDetails() {
                   </div>
                   <div className="pitch-slots-btn-grid">
                     {timeSlots
-                      .filter((s) => getShiftFromTime(s.time) === "Morning")
+                      .filter((s) => getShiftFromTime(slotTime(s)) === "Morning")
                       .map((slot) => {
-                        const isSelected = selectedSlotIds.includes(slot._id);
+                        const isSelected = selectedSlotIds.includes(slot.id);
                         return (
                           <button
-                            key={slot._id}
+                            key={slot.id}
                             type="button"
                             disabled={slot.isBooked}
                             onClick={() => {
-                              handleSlotToggle(slot._id, slot.isBooked);
+                              handleSlotToggle(slot.id, slot.isBooked);
                             }}
                             className={`pitch-slot-button ${slot.isBooked ? "booked" : ""} ${isSelected ? "selected" : ""}`}
                           >
                             <div className="pitch-slot-time-text">
-                              {slot.time}
+                              {slotTime(slot)}
                             </div>
                             <div className="pitch-slot-price-text">
                               {slot.isBooked ? "Booked" : formatVND(slot.price)}
@@ -666,21 +672,21 @@ export default function PitchDetails() {
                   </div>
                   <div className="pitch-slots-btn-grid">
                     {timeSlots
-                      .filter((s) => getShiftFromTime(s.time) === "Afternoon")
+                      .filter((s) => getShiftFromTime(slotTime(s)) === "Afternoon")
                       .map((slot) => {
-                        const isSelected = selectedSlotIds.includes(slot._id);
+                        const isSelected = selectedSlotIds.includes(slot.id);
                         return (
                           <button
-                            key={slot._id}
+                            key={slot.id}
                             type="button"
                             disabled={slot.isBooked}
                             onClick={() => {
-                              handleSlotToggle(slot._id, slot.isBooked);
+                              handleSlotToggle(slot.id, slot.isBooked);
                             }}
                             className={`pitch-slot-button ${slot.isBooked ? "booked" : ""} ${isSelected ? "selected" : ""}`}
                           >
                             <div className="pitch-slot-time-text">
-                              {slot.time}
+                              {slotTime(slot)}
                             </div>
                             <div className="pitch-slot-price-text">
                               {slot.isBooked ? "Booked" : formatVND(slot.price)}
@@ -703,21 +709,21 @@ export default function PitchDetails() {
                   </div>
                   <div className="pitch-slots-btn-grid">
                     {timeSlots
-                      .filter((s) => getShiftFromTime(s.time) === "Evening")
+                      .filter((s) => getShiftFromTime(slotTime(s)) === "Evening")
                       .map((slot) => {
-                        const isSelected = selectedSlotIds.includes(slot._id);
+                        const isSelected = selectedSlotIds.includes(slot.id);
                         return (
                           <button
-                            key={slot._id}
+                            key={slot.id}
                             type="button"
                             disabled={slot.isBooked}
                             onClick={() => {
-                              handleSlotToggle(slot._id, slot.isBooked);
+                              handleSlotToggle(slot.id, slot.isBooked);
                             }}
                             className={`pitch-slot-button ${slot.isBooked ? "booked" : ""} ${isSelected ? "selected" : ""}`}
                           >
                             <div className="pitch-slot-time-text">
-                              {slot.time}
+                              {slotTime(slot)}
                             </div>
                             <div className="pitch-slot-price-text">
                               {slot.isBooked ? "Booked" : formatVND(slot.price)}
@@ -948,10 +954,10 @@ export default function PitchDetails() {
                         <div className="pitch-slots-pill-list">
                           {selectedSlots.map((slot) => (
                             <span
-                              key={slot._id}
+                              key={slot.id}
                               className="pitch-summary-slot-pill"
                             >
-                              {slot.time} (
+                              {slotTime(slot)} (
                               {new Intl.NumberFormat("vi-VN", {
                                 style: "currency",
                                 currency: "VND",
@@ -1188,7 +1194,7 @@ export default function PitchDetails() {
                 </div>
                 <div className="pitch-modal-recap-row">
                   <span>Khung giờ:</span>
-                  <strong>{selectedSlots.map((s) => s.time).join(", ")}</strong>
+                  <strong>{selectedSlots.map(slotTime).join(", ")}</strong>
                 </div>
                 <div className="pitch-modal-recap-row">
                   <span>Người đặt:</span>
@@ -1303,7 +1309,7 @@ export default function PitchDetails() {
                   <p className="pitch-fail-reason-desc">
                     Khung giờ thi đấu{" "}
                     <strong>
-                      {selectedSlots.map((s) => s.time).join(", ")}
+                      {selectedSlots.map(slotTime).join(", ")}
                     </strong>{" "}
                     bạn chọn vừa được một đội bóng khác hoàn tất thanh toán
                     trước vài giây. Hệ thống đã tự động hủy đơn giữ chỗ này để
@@ -1398,7 +1404,7 @@ export default function PitchDetails() {
                   <strong
                     style={{ textDecoration: "line-through", opacity: 0.8 }}
                   >
-                    {selectedSlots.map((s) => s.time).join(", ")}
+                    {selectedSlots.map(slotTime).join(", ")}
                   </strong>
                 </div>
 
@@ -1462,7 +1468,7 @@ export default function PitchDetails() {
                   type="button"
                   onClick={() => {
                     setShowModal(false);
-                    setCurrentPage("discovery");
+                    navigate("/discovery");
                   }}
                   className="pitch-modal-btn-secondary"
                 >

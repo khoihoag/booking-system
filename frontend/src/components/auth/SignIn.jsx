@@ -5,7 +5,7 @@ import { useState } from "react";
 import PitchBookLogo from "../common/PitchBookLogo";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useApp } from "../../context/AppContext";
-import axios from 'axios'
+import api from '../../services/api'
 
 export default function SignIn() {
   const { setCurrentUser } = useApp();
@@ -31,7 +31,7 @@ export default function SignIn() {
       return;
     }
     try {
-      const response = await axios.post("/api/user/login", {
+      const response = await api.post("/user/login", {
         email: email,
         password: password
       })
@@ -52,7 +52,8 @@ export default function SignIn() {
 
       setSuccessMsg("Login successful. Redirecting...");
 
-      const pendingBooking = JSON.parse(sessionStorage.getItem('booking'))
+      let pendingBooking = null
+      try { pendingBooking = JSON.parse(sessionStorage.getItem('booking')) } catch { sessionStorage.removeItem('booking') }
       const accountPage = sessionStorage.getItem('accountPage')
       console.log(accountPage)
       if (pendingBooking) {

@@ -66,7 +66,7 @@ export default function () {
             >
               Find a Pitch
             </NavLink>
-            {currentUser?.role === "owner" && (
+            {(currentUser?.role === "owner" || currentUser?.role === "pitch_owner") && (
               <NavLink
                 to="/owner"
                 className={({ isActive }) =>
@@ -146,7 +146,7 @@ export default function () {
                       <button
                         onClick={() => {
                           setUserDropdownOpen(false);
-                          setCurrentPage(getDashboardPage());
+                          navigate(currentUser.role === 'pitch_owner' || currentUser.role === 'owner' ? '/owner' : currentUser.role === 'admin' ? '/admin' : '/dashboard');
                         }}
                         className="dropdown-action-btn"
                       >
