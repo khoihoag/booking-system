@@ -82,13 +82,13 @@ Không dùng ID hard-code, không dùng state giữa test, không phụ thuộc 
 
 | Trạng thái | Ưu tiên | Module / hành vi cần test | Chi tiết form test đề xuất |
 |---|---:|---|---|
-| [ ] | P0 | `BookingServices.createBooking` | Test single/multiple slot, slot rỗng, ID trùng, slot không tồn tại, slot đã nằm trong booking cùng ngày, repository lỗi; kiểm tra booking được tạo là `pending`, có `date`, `expiresAt` khoảng 10 phút |
-| [ ] | P0 | `BookingLifecycleService` | Test transition hợp lệ/không hợp lệ, owner/admin/pitch owner, role bị chặn, booking không tồn tại, pending hết hạn, `paidAt/refundedAt/completedAt`, expire và auto-complete |
-| [ ] | P1 | `AuthServices.signup/login` | Test confirm sai, password dưới 8 ký tự, bcrypt fail, duplicate email, user không tồn tại, password sai, token, password không lộ trong kết quả |
-| [ ] | P0 | `AuthServices.protect` | Không token, JWT sai/hết hạn, user bị xóa/inactive, password đổi sau khi token phát hành, token hợp lệ |
-| [ ] | P1 | Forgot/reset/update password | Email thiếu/không tồn tại, lưu token hash + expiry, lỗi gửi email phải xóa token, reset token sai/hết hạn, confirm sai, password hiện tại sai |
-| [ ] | P1 | `UserServices` | Sau khi sửa import, test filter field, update không tìm thấy, cấm password, role không được đổi qua `updateData`, delete repository lỗi |
-| [ ] | P1 | `PitchServices`, `TimeSlotServices` | Test happy path, repository reject, dữ liệu rỗng, `findPitchTimeSlotsByDate` với booking rỗng/slot ID dạng object/string |
+| [x] | P0 | `BookingServices.createBooking` | `backend/test/unit/services/BookingServices.test.js`: single/multiple slot, slot rỗng, ID trùng, slot không tồn tại, slot đã đặt; kiểm tra `pending` và expiry 10 phút |
+| [x] | P0 | `BookingLifecycleService` | `backend/test/unit/services/BookingLifecycleService.test.js`: transition, owner/staff, role bị chặn, booking không tồn tại, pending hết hạn, payment/refund/complete, expire và auto-complete |
+| [x] | P1 | `AuthServices.signup/login` | `backend/test/unit/services/AuthService.test.js`: confirm sai, password ngắn/thiếu, user không tồn tại/inactive, password sai, token và không lộ password |
+| [x] | P0 | `AuthServices.protect` | `backend/test/unit/services/AuthService.test.js`: không token, JWT sai/hết hạn, user bị xóa, password đổi sau token và token hợp lệ |
+| [x] | P1 | Forgot/reset/update password | `backend/test/unit/services/AuthService.test.js`: email thiếu/không tồn tại, token hash, SMTP lỗi và cleanup, reset/update thành công |
+| [x] | P1 | `UserServices` | `backend/test/unit/services/UserServices.test.js`: filter field, update không tìm thấy, cấm password/role mass assignment và delete/read delegation |
+| [x] | P1 | `PitchServices`, `TimeSlotServices` | `backend/test/unit/services/PitchServices.test.js` và `TimeSlotServices.test.js`: delegation, dữ liệu rỗng, repository path và booked slot với ID object/string |
 | [ ] | P1 | Controller/error mapping | Service throw `AppError`, lỗi SQL, duplicate key, foreign key và lỗi không xác định phải ra status/body đúng |
 
 #### B1. `AuthServices`

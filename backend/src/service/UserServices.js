@@ -10,7 +10,7 @@ const filterObj = (obj, ...allowedFields) => {
 }
 
 exports.createUser = async (body) => {
-    const filteredBody = filterObj(body, 'name', 'email', 'password', 'password_confirm', 'role', 'phone', 'city', 'bio', 'preferredType', 'position', 'preferredFoot', 'jerseyNumber', 'twoFactorEnabled', 'smsReminder', 'zaloNotification', 'promoAlerts')
+    const filteredBody = filterObj(body, 'name', 'email', 'password', 'passwordConfirm', 'role', 'phone', 'city', 'bio', 'preferredType', 'position', 'preferredFoot', 'jerseyNumber', 'twoFactorEnabled', 'smsReminder', 'zaloNotification', 'promoAlerts')
     return userRepository.create(filteredBody)
 }
 
@@ -23,12 +23,12 @@ exports.findUserById = async (id) => {
 }
 
 exports.updateUser = async (userId, body) => {
-    if (body.password || body.password_confirm) {
+    if (body.password || body.passwordConfirm) {
         throw new AppError('Không thể đổi mật khẩu ở chức năng cập nhật thông tin.', 400)
     }
 
     const filteredBody = filterObj(body, 'name', 'email', 'role', 'phone', 'city', 'bio', 'preferredType', 'position', 'preferredFoot', 'jerseyNumber', 'twoFactorEnabled', 'smsReminder', 'zaloNotification', 'promoAlerts')
-    const updatedUser = await userRepository2.update(userId, filteredBody)
+    const updatedUser = await userRepository.update(userId, filteredBody)
 
     if (!updatedUser) {
         throw new AppError('Không tìm thấy tài khoản.', 404)
@@ -38,12 +38,12 @@ exports.updateUser = async (userId, body) => {
 }
 
 exports.updateData = async (userId, body) => {
-    if (body.password || body.password_confirm) {
+    if (body.password || body.passwordConfirm) {
         throw new AppError('Vui lòng dùng chức năng đổi mật khẩu riêng.', 400)
     }
 
     const filteredBody = filterObj(body, 'name', 'email', 'phone', 'city', 'bio', 'preferredType', 'position', 'preferredFoot', 'jerseyNumber', 'twoFactorEnabled', 'smsReminder', 'zaloNotification', 'promoAlerts')
-    const updatedUser = await userRepository2.update(userId, filteredBody)
+    const updatedUser = await userRepository.update(userId, filteredBody)
 
     if (!updatedUser) {
         throw new AppError('Không tìm thấy tài khoản.', 404)
@@ -53,7 +53,7 @@ exports.updateData = async (userId, body) => {
 }
 
 exports.deleteUser = async (id) => {
-    return userRepository2.delete(id)
+    return userRepository.delete(id)
 }
 
 

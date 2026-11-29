@@ -36,7 +36,11 @@ const createResetPasswordToken = (user) => {
 
 // ====== SIGN UP ======
 exports.signup = async (userData) => {
-  if (userData.password_confirm !== userData.password) {
+  if (!userData?.password || !userData?.passwordConfirm) {
+    throw new AppError("Vui lòng nhập mật khẩu.", 400);
+  }
+
+  if (userData.passwordConfirm !== userData.password) {
     throw new AppError("Mật khẩu không khớp", 400);
   }
 
@@ -45,12 +49,15 @@ exports.signup = async (userData) => {
   }
 
   userData.password = await bcrypt.hash(userData.password, 12);
-  userData.password_confirm = undefined;
+  userData.passwordConfirm = undefined;
 
   const newUser = await userRepository.create({
     name: userData.name,
     email: userData.email,
     password: userData.password,
+    ...userData,
+    password: userData.password,
+    passwordConfirm: undefined,
   });
   const token = signToken(newUser.id);
   return { user: newUser, token };
@@ -64,7 +71,7 @@ exports.login = async (email, password) => {
   }
 
   const user = await userRepository.findByEmail(email, true);
-  if (!user || !(await correctPassword(password, user.password))) {
+  if (!user || user.active === 0 || !(await correctPassword(password, user.password))) {
     throw new AppError("Email hoặc mật khẩu không chính xác.", 401);
   }
 
@@ -83,12 +90,19 @@ exports.protect = async (token) => {
     );
   }
 
-  const decoded = await util.promisify(jwt.verify)(
-    token,
-    process.env.JWT_SECRET,
-  );
+  let decoded;
+  try {
+    decoded = await util.promisify(jwt.verify)(token, process.env.JWT_SECRET);
+  } catch (error) {
+    throw new AppError(
+      error.name === "TokenExpiredError"
+        ? "Token đã hết hạn. Vui lòng đăng nhập lại."
+        : "Token không hợp lệ. Vui lòng đăng nhập lại.",
+      401,
+    );
+  }
   const currentUser = await userRepository.findById(decoded.id);
-  if (!currentUser) {
+  if (!currentUser || currentUser.active === 0) {
     throw new AppError(
       "Tài khoản không còn tồn tại. Vui lòng đăng nhập lại.",
       401,
@@ -120,7 +134,7 @@ exports.forgotPassword = async (email, protocol, host) => {
   await userRepository.saveUser(user);
 
   const resetURL = `${protocol}://${host}/api/user/resetPassword/${resetToken}`;
-  const message = `Forgot your password? Submit a PATCH request with your new password and password_confirm to: ${resetURL}.\nIf you didn't forget your password, please ignore this email!`;
+  const message = `Forgot your password? Submit a PATCH request with your new password and passwordConfirm to: ${resetURL}.\nIf you didn't forget your password, please ignore this email!`;
 
   try {
     await sendEmail({
@@ -140,16 +154,16 @@ exports.forgotPassword = async (email, protocol, host) => {
 };
 
 // ===== RESET PASWORD =====
-exports.resetPassword = async (token, password, password_confirm) => {
+exports.resetPassword = async (token, password, passwordConfirm) => {
   const hashedToken = crypto.createHash("sha256").update(token).digest("hex");
 
-  const user = await userRepository2.findByResetToken(hashedToken);
+  const user = await userRepository.findByResetToken(hashedToken);
   if (!user) {
     throw new AppError("Mã xác thực không hợp lệ hoặc đã hết hạn.", 400);
   }
 
   user.password = password;
-  user.password_confirm = password_confirm;
+  user.passwordConfirm = passwordConfirm;
   user.passwordResetToken = null;
   user.passwordResetExpires = null;
 
@@ -164,9 +178,9 @@ exports.updatePassword = async (
   userId,
   passwordCurrent,
   password,
-  password_confirm,
+  passwordConfirm,
 ) => {
-  if (password !== password_confirm) {
+  if (password !== passwordConfirm) {
     throw new AppError("Mật khẩu xác nhận không khớp.", 401);
   }
 
