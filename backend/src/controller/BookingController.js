@@ -69,7 +69,7 @@ exports.getBookingById = catchAsync(async (req, res, next) => {
         return next(new AppError('No booking found with that ID', 404))
     }
 
-    const bookingUserId = booking.userId.id.toString()
+    const bookingUserId = (booking.userId.id || booking.userId)?.toString()
     const currentUserId = (req.user.id)?.toString()
     const isOwner = bookingUserId && currentUserId && bookingUserId === currentUserId
 

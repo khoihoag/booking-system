@@ -26,7 +26,7 @@ exports.getAllTimeSlots = catchAsync(async (req, res, next) => {
     })
 })
 
-exports.getTimeSlotById = catchAsync(async (req, res) => {
+exports.getTimeSlotById = catchAsync(async (req, res, next) => {
     
     const timeSlot = await timeSlotServices.findTimeSlotById(req.params.id)
 
@@ -41,7 +41,6 @@ exports.getTimeSlotById = catchAsync(async (req, res) => {
 })
 
 exports.getPitchTimeSlotsByDate = catchAsync(async (req, res, next) => {
-    console.log(1)
     const {pitchId} = req.params
     const {date} = req.query
 
@@ -73,7 +72,7 @@ exports.updateTimeSlot = catchAsync(async (req, res, next) => {
   
 })
 
-exports.deleteTimeSlot = catchAsync(async (req, res) => {
+exports.deleteTimeSlot = catchAsync(async (req, res, next) => {
 
     const timeSlot = await timeSlotServices.deleteTimeSlot(req.params.id)
 
