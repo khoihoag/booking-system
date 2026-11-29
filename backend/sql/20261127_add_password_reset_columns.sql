@@ -167,24 +167,3 @@ CREATE TABLE bookingTimeSlots (
         REFERENCES timeSlots(id)
         ON DELETE CASCADE
 );
-
-
-ALTER TABLE users
-  DROP COLUMN IF EXISTS password_reset_token,
-  DROP COLUMN IF EXISTS password_reset_expires,
-  ADD COLUMN IF NOT EXISTS passwordResetToken VARCHAR(255) NULL,
-  ADD COLUMN IF NOT EXISTS passwordResetExpires DATETIME NULL;
-
-
-ALTER TABLE pitches
-  ADD COLUMN IF NOT EXISTS imageUrl VARCHAR(500) NULL DEFAULT '',
-  ADD COLUMN IF NOT EXISTS pitchType ENUM('5-a-side', '7-a-side', '11-a-side')
-    NOT NULL DEFAULT '7-a-side',
-  ADD COLUMN IF NOT EXISTS rating DECIMAL(2,1) NOT NULL DEFAULT 5.0,
-  ADD COLUMN IF NOT EXISTS description TEXT NULL,
-  ADD COLUMN IF NOT EXISTS facilities JSON NULL,
-  ADD COLUMN IF NOT EXISTS pricePerHour DECIMAL(12,2) NOT NULL DEFAULT 200000;
-
-ALTER TABLE pitches
-  MODIFY COLUMN status ENUM('active', 'maintenance', 'inactive')
-    NOT NULL DEFAULT 'active';
