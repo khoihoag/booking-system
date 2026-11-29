@@ -4,9 +4,7 @@ const AppError = require('./../utils/AppError')
 
 
 exports.createPitch = catchAsync(async (req, res) => {
-    if (!req.body.ownerId && req.user) {
-        req.body.ownerId = req.user.id
-    }
+    req.body.ownerId = req.user.id
     const pitch = await pitchServices.createPitch(req.body)
 
     res.status(201).json({

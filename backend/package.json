@@ -5,6 +5,7 @@
   "main": "index.js",
   "scripts": {
     "test": "jest --runInBand",
+    "test:e2e": "jest --runInBand test/e2e",
     "dev": "node --watch src/server.js",
     "start": "node src/server.js"
   },

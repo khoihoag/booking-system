@@ -34,8 +34,8 @@ describe('UserRepository', () => {
     await repository.findById('user-1', true);
 
     // Assert
-    expect(pool.execute.mock.calls[0][0]).not.toContain('password');
-    expect(pool.execute.mock.calls[1][0]).toContain('SELECT *');
+    expect(pool.execute.mock.calls[0][0]).not.toMatch(/[, ]password[,\s]/);
+    expect(pool.execute.mock.calls[1][0]).toContain('password');
     assertBoundParams(pool.execute, ['player@test.com']);
   });
 

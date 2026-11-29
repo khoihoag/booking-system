@@ -75,7 +75,7 @@ describe('API contract and authorization', () => {
 
     // Assert
     assertSuccess(response, 201);
-    expect(pitchServices.createPitch).toHaveBeenCalledWith(expect.objectContaining({ ownerId: 'spoofed-owner' }));
+    expect(pitchServices.createPitch).toHaveBeenCalledWith(expect.objectContaining({ ownerId: owner.id }));
 
     authController.protect.mockImplementation((req, res, next) => {
       req.user = player;

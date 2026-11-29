@@ -2,6 +2,8 @@ const pool = require("./../config/database");
 const crypto = require("crypto");
 const bcrypt = require("bcryptjs");
 
+const publicColumns = "id, name, email, role, phoneNumber, city, bio, preferredType, position, preferredFoot, jerseyNumber, twoFactorEnabled, smsReminder, zaloNotification, promoAlerts, passwordChangeAt, active";
+
 exports.create = async (data) => {
   const id = crypto.randomUUID();
 
@@ -30,8 +32,8 @@ exports.findAll = async () => {
 
 exports.findById = async (id, selectPassword = false) => {
   const columns = selectPassword
-    ? "*"
-    : "id, name, email, role, phoneNumber, passwordChangeAt";
+    ? `${publicColumns}, password`
+    : publicColumns;
 
   const sql = `
         SELECT ${columns}
@@ -45,7 +47,7 @@ exports.findById = async (id, selectPassword = false) => {
 };
 
 exports.findByEmail = async (email, selectPassword = false) => {
-  const columns = selectPassword ? "*" : "id, name, email, role";
+  const columns = selectPassword ? `${publicColumns}, password` : publicColumns;
 
   const sql = `
         SELECT ${columns}
