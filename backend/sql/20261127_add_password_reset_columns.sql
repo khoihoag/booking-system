@@ -167,3 +167,4 @@ CREATE TABLE bookingTimeSlots (
         REFERENCES timeSlots(id)
         ON DELETE CASCADE
 );
+

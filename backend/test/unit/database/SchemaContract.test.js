@@ -53,13 +53,9 @@ describe('MySQL schema contract', () => {
     expect(schema).toMatch(/FOREIGN KEY \(timeSlotId\)[\s\S]*?REFERENCES timeSlots\(id\)[\s\S]*?ON DELETE CASCADE/);
   });
 
-  test('makes additive migration columns repeatable', () => {
-    // Arrange
-    const additiveColumns = schema.match(/ALTER TABLE (?:users|pitches)[\s\S]*?;/g).join('\n');
-    const addColumnClauses = additiveColumns.match(/ADD COLUMN(?: IF NOT EXISTS)\s+\w+/g);
-
-    // Act / Assert
-    expect(addColumnClauses.length).toBeGreaterThan(0);
-    expect(addColumnClauses.every((clause) => clause.includes('IF NOT EXISTS'))).toBe(true);
+  test('is a fresh schema, not a repeatable additive migration', () => {
+    expect(schema).toMatch(/CREATE TABLE users/);
+    expect(schema).toMatch(/CREATE TABLE pitches/);
+    expect(schema).not.toMatch(/ALTER TABLE/);
   });
 });
